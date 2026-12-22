@@ -318,14 +318,14 @@ class SetupAndSecurityTests(unittest.TestCase):
 
 
 class ChannelMappingAndCountingTests(unittest.TestCase):
-    def test_normalize_channel_id_accepts_iptv_org_and_slugs_rejects_uuids(self):
+    def test_normalize_channel_id_accepts_iptv_org_slugs_and_uuids(self):
         self.assertEqual(kit.normalize_channel_id("DW.de@English"), "DW.de@English")
         self.assertEqual(kit.normalize_channel_id("BBCNews.uk"), "BBCNews.uk")
         self.assertEqual(kit.normalize_channel_id("dw-english-stream"), "dw-english-stream")
+        for channel_id in ["3f2a1b4c-5d6e-4f8a-9b0c-1d2e3f4a5b6c", "A37F2394-9B47-4C67-962F-96CAFC7BA24B"]:
+            self.assertEqual(kit.normalize_channel_id(" " + channel_id + " "), channel_id)
         for invalid in [
             "",
-            "3f2a1b4c-5d6e-4f8a-9b0c-1d2e3f4a5b6c",
-            "A37F2394-9B47-4C67-962F-96CAFC7BA24B",
             "m3u_98ab12",
             "101",
             "stream.m3u8",
@@ -333,7 +333,7 @@ class ChannelMappingAndCountingTests(unittest.TestCase):
         ]:
             self.assertIsNone(kit.normalize_channel_id(invalid))
 
-    def test_directory_skips_repeated_and_uuid_channels(self):
+    def test_directory_maps_uuid_radio_and_skips_repeated_or_missing_ids(self):
         muxes = [
             {"uuid": "m1", "iptv_epgid": "DW.de@English"},
             {"uuid": "m2", "iptv_epgid": "KTVU.us"},
@@ -356,9 +356,12 @@ class ChannelMappingAndCountingTests(unittest.TestCase):
             {"uuid": "c5", "name": "PBS", "enabled": True, "services": ["s5"]},
         ]
         directory = kit.build_channel_directory(muxes, services, channels)
-        self.assertEqual(directory.matched, {"DW English": "DW.de@English"})
+        self.assertEqual(directory.matched, {
+            "DW English": "DW.de@English",
+            "UUID Radio": "3f2a1b4c-5d6e-4f8a-9b0c-1d2e3f4a5b6c",
+        })
         self.assertIn("FOX", directory.ambiguous)
-        self.assertIn("UUID Radio", directory.unmatched)
+        self.assertNotIn("UUID Radio", directory.unmatched)
         self.assertIn("PBS", directory.unmatched)
 
     def test_minute_counting_start_stop_stall_recording_duplicate_hour_change_and_restart(self):
@@ -690,6 +693,8 @@ class LocalHttpDigestIntegrationTests(unittest.TestCase):
                 self.assertIn("1 non-viewer ignored", check_text)
                 self.assertIn("DW.de@English", check_text)
                 self.assertIn("Nothing was sent.", check_text)
+                self.assertIn("Playlist UUIDs are sent as they are", check_text)
+                self.assertIn("server drops unknown or non-public channels", check_text)
                 self.assertNotIn(secret, check_text)
                 self.assertNotIn(username, check_text)
 

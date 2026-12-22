@@ -1,5 +1,7 @@
 # Broadcast Atlas for TVheadend
 
+[How to contribute](CONTRIBUTING.md)
+
 One small Python 3.9+ program using only the Python standard library — no extra
 packages, no self-updater, MIT licensed. Read `broadcast_atlas.py` first: it is
 one file.
@@ -119,6 +121,11 @@ next scheduled run.
 Tests the TVheadend sign-in, counts how many channels map cleanly to a
 Broadcast Atlas / iptv-org channel ID through their mux `iptv_epgid`, shows what
 a finished-hour report would look like, and **sends nothing**.
+
+The `tvg-id` in Broadcast Atlas playlists works as it is, including UUIDs for
+radio stations and other channels without an iptv-org ID. The kit sends UUIDs
+from your other playlists too; they may not belong to Broadcast Atlas. The
+server drops unknown or non-public channels and returns only a dropped count.
 
 ```sh
 python3 /opt/broadcast-atlas/broadcast_atlas.py check

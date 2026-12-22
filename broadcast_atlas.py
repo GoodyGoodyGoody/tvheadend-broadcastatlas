@@ -43,7 +43,7 @@ except ImportError:  # pragma: no cover - non-POSIX fallback
     pwd = None
 
 APP_NAME = "tvheadend-broadcastatlas"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 DEFAULT_PLAYLIST = "https://broadcastatlas.com/api/export.m3u?country=US&type=television"
 GUIDE = "https://broadcastatlas.com/guide.xml"
 REPORT_KEY_URL = "https://broadcastatlas.com/api/v1/report/key"
@@ -385,13 +385,15 @@ def filter_guide(data, ids):
 
 
 def normalize_channel_id(value):
-    """Return a reportable iptv-org ID or Broadcast Atlas slug, or None if unmatched."""
+    """Return a reportable playlist ID or Broadcast Atlas slug, or None if unmatched."""
     if not isinstance(value, str):
         return None
     cleaned = value.strip()
     if not cleaned or len(cleaned) > 200:
         return None
-    if UUID_RE.fullmatch(cleaned) or cleaned.lower().startswith("m3u_"):
+    if UUID_RE.fullmatch(cleaned):
+        return cleaned
+    if cleaned.lower().startswith("m3u_"):
         return None
     match = IPTV_ORG_ID_RE.fullmatch(cleaned)
     if match:
@@ -1184,6 +1186,7 @@ def run_check(args):
         f"{unmatched_active} unmatched viewer(s), {ignored_non_viewer} non-viewer ignored"
     )
     print(f"Ratings reporting in settings: {mode_text}")
+    print("Playlist UUIDs are sent as they are. UUIDs from other playlists may not belong to Broadcast Atlas; the server drops unknown or non-public channels.")
     print("Example finished-hour report body (nothing is sent by 'check'):")
     print(json.dumps(preview, indent=2))
     print("Nothing was sent.")
