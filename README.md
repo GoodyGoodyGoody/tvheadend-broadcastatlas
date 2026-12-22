@@ -36,7 +36,7 @@ Full walkthrough for Linux and `linuxserver/tvheadend` Docker:
     (about 1,100).
   - One country's radio only: `https://broadcastatlas.com/api/export.m3u?country=US&type=radio`
     (about 10,000 stations for the US; change `US` for another country).
-    Most radio IDs are currently not counted in the ratings.
+    Radio counts in the ratings too, from version 1.0.1 of the program.
 - Keep `broadcast_atlas.py` and its settings file in paths **without spaces,
   quotes or backslashes** (TVheadend's `pipe://` parser splits on spaces).
 - Keep `ffmpeg` and `python3` installed on the TVheadend machine (both are
